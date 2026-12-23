@@ -1,0 +1,216 @@
+/* @boyboni/firebase-wysiwyg-editor: editor frame, toolbar, and content basics.
+   Theme it by setting the variables below on `.fbe-editor` or any ancestor.
+   The defaults sit on `:where(:root)`, which has no specificity, so any rule
+   that sets them wins. */
+
+:where(:root) {
+	--fbe-bg: #ffffff;
+	--fbe-fg: #111111;
+	--fbe-muted: #696762;
+	--fbe-border: rgb(17 17 17 / 0.3);
+	--fbe-divider: rgb(17 17 17 / 0.15);
+	--fbe-hover-bg: rgb(17 17 17 / 0.06);
+	--fbe-active-bg: rgb(17 17 17 / 0.1);
+	--fbe-accent: #2563eb;
+	--fbe-danger: #dc2626;
+	--fbe-radius: 6px;
+	--fbe-sticky-top: 0px;
+	--fbe-min-height: 320px;
+}
+
+.fbe-editor {
+	/* `overflow: clip` keeps content inside the border without creating a scroll
+	   container, which would stop the toolbar sticking to the window. */
+	overflow: clip;
+	border: 1px solid var(--fbe-border);
+	background: var(--fbe-bg);
+	color: var(--fbe-fg);
+}
+
+.fbe-toolbar {
+	position: sticky;
+	top: var(--fbe-sticky-top);
+	z-index: 10;
+	border-bottom: 1px solid var(--fbe-divider);
+	background: var(--fbe-bg);
+}
+
+/* One scrollable row on small screens, wrapped rows from 768px up. */
+.fbe-toolbar-row {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	overflow-x: auto;
+	padding: 8px;
+}
+
+@media (min-width: 768px) {
+	.fbe-toolbar-row {
+		flex-wrap: wrap;
+	}
+}
+
+.fbe-toolbar-group {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 2px;
+}
+
+.fbe-divider {
+	flex-shrink: 0;
+	width: 1px;
+	height: 24px;
+	margin: 0 4px;
+	background: var(--fbe-divider);
+}
+
+.fbe-context-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	margin: 0;
+	border: 0;
+	border-top: 1px solid var(--fbe-divider);
+	padding: 8px 12px;
+	font-size: 12px;
+}
+
+.fbe-table-bar {
+	gap: 4px;
+	padding: 8px;
+}
+
+.fbe-context-label {
+	color: var(--fbe-muted);
+}
+
+/* Controls: base rules first, then states, so later rules never have lower
+   specificity than earlier ones for the same element. */
+.fbe-button,
+.fbe-text-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	border: 0;
+	border-radius: var(--fbe-radius);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	transition:
+		background-color 0.15s,
+		color 0.15s;
+}
+
+.fbe-button {
+	flex-shrink: 0;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+}
+
+.fbe-text-button {
+	height: 24px;
+	padding: 0 8px;
+	font-size: 13px;
+}
+
+.fbe-select {
+	min-width: 160px;
+	height: 26px;
+	border: 1px solid var(--fbe-border);
+	border-radius: var(--fbe-radius);
+	padding: 0 6px;
+	background: var(--fbe-bg);
+	color: inherit;
+	font: inherit;
+}
+
+.fbe-text-button.fbe-danger {
+	color: var(--fbe-danger);
+}
+
+.fbe-button:disabled {
+	opacity: 0.3;
+	cursor: not-allowed;
+}
+
+.fbe-button:focus-visible,
+.fbe-text-button:focus-visible,
+.fbe-select:focus-visible {
+	outline: 2px solid var(--fbe-accent);
+	outline-offset: 1px;
+}
+
+.fbe-button[aria-pressed="true"] {
+	background: var(--fbe-active-bg);
+	color: var(--fbe-accent);
+}
+
+.fbe-button:hover:not(:disabled),
+.fbe-text-button:hover {
+	background: var(--fbe-hover-bg);
+}
+
+.fbe-prosemirror {
+	min-height: var(--fbe-min-height);
+	padding: 20px;
+	outline: none;
+}
+
+/* Typography such as `prose` adds a top margin to the first block, which would
+   push the first line away from the toolbar. */
+.fbe-prosemirror > :first-child {
+	margin-top: 0;
+}
+
+.fbe-prosemirror > :last-child {
+	margin-bottom: 0;
+}
+
+.fbe-prosemirror img.ProseMirror-selectednode {
+	outline: 2px solid var(--fbe-accent);
+}
+
+/* Placeholder on an empty document. */
+.fbe-prosemirror p.is-editor-empty:first-child::before {
+	content: attr(data-placeholder);
+	float: left;
+	height: 0;
+	color: var(--fbe-muted);
+	pointer-events: none;
+}
+
+.fbe-prosemirror .selectedCell {
+	background: var(--fbe-active-bg);
+}
+
+.fbe-footer {
+	margin: 0;
+	border-top: 1px solid var(--fbe-divider);
+	padding: 8px 16px;
+	color: var(--fbe-muted);
+	font-size: 12px;
+	text-align: right;
+}
+
+/* The `hidden` attribute alone loses to app rules that set `display` on inputs. */
+.fbe-editor .fbe-file-input {
+	display: none;
+}
+
+.fbe-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
